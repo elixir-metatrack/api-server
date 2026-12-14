@@ -22,6 +22,9 @@ public class Project extends PanacheEntity {
 
     public String dataOwningOrganization;
 
+    // ROR ID (https://ror.org/...) of the data-owning organization; null when the name was typed freely
+    public String dataOwningOrganizationRorId;
+
     @Column(columnDefinition = "text")
     public String detailedDescription;
 

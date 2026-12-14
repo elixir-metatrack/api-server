@@ -12,5 +12,9 @@ public record CreateProjectRequest(
 
         String description,
         @NotBlank @Size(max = 255) String dataOwningOrganization,
+
+        @Schema(description = "ROR ID of the data-owning organization in URL form, e.g. https://ror.org/00wge5k78; omit for organizations that are not in ROR")
+        String dataOwningOrganizationRorId,
+
         String detailedDescription,
         String comments) {}

@@ -528,7 +528,7 @@ class UploadBatchRegistrationPostgresTest {
 
     private Project project(String name, UUID ownerId) {
         return projectService.createProject(new CreateProjectRequest(
-                name + "-" + UUID.randomUUID(), "test", "Test organization", null, null), ownerId.toString());
+                name + "-" + UUID.randomUUID(), "test", "Test organization", null, null, null), ownerId.toString());
     }
 
     private Sample sample(Project project, String name) {

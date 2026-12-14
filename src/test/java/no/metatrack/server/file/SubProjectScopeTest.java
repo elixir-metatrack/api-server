@@ -93,7 +93,7 @@ class SubProjectScopeTest {
     @Test
     void publicationsRoundTripAndCascadeWithProjectDeletion() {
         Project project = projectService.createProject(new no.metatrack.server.project.CreateProjectRequest(
-                "publications", null, "Organization", "Detailed", "Notes"), OWNER.toString());
+                "publications", null, "Organization", null, "Detailed", "Notes"), OWNER.toString());
         Long projectId = project.id;
         var created = publicationService.create(projectId, new no.metatrack.server.project.PublicationRequest(
                 "Title", List.of("https://example.org/one", "https://example.org/two"),
@@ -137,11 +137,28 @@ class SubProjectScopeTest {
         assertEquals("Test organization", f.sub.dataOwningOrganization);
         Project child = projectService.createSubProject(f.root.id,
                 new no.metatrack.server.project.CreateSubProjectRequest(
-                        "override", null, List.of(), "Another organization", "Details", "Notes"), OWNER.toString());
+                        "override", null, List.of(), "Another organization", null, "Details", "Notes"), OWNER.toString());
         assertEquals("Another organization", child.dataOwningOrganization);
         assertEquals("Details", child.detailedDescription);
         assertEquals("Notes", child.comments);
         assertEquals("Test organization", f.root.dataOwningOrganization);
+    }
+
+    @Test
+    void subProjectsInheritTheRorIdOnlyTogetherWithTheOrganization() {
+        Fixture f = fixture();
+        String rorId = "https://ror.org/00wge5k78";
+        projectService.updateProject(f.root.id, new no.metatrack.server.project.UpdateProjectRequest(
+                null, null, null, rorId, null, null));
+
+        Project inherited = projectService.createSubProject(f.root.id, "inherited", null, List.of(), OWNER.toString());
+        assertEquals("Test organization", inherited.dataOwningOrganization);
+        assertEquals(rorId, inherited.dataOwningOrganizationRorId);
+
+        Project overridden = projectService.createSubProject(f.root.id,
+                new no.metatrack.server.project.CreateSubProjectRequest(
+                        "overridden", null, List.of(), "Another organization", null, null, null), OWNER.toString());
+        assertNull(overridden.dataOwningOrganizationRorId);
     }
 
     @AfterEach
@@ -695,8 +712,8 @@ class SubProjectScopeTest {
     }
 
     private Fixture fixture() {
-        Project root = projectService.createProject(new no.metatrack.server.project.CreateProjectRequest("root", "test", "Test organization", null, null), OWNER.toString());
-        Project other = projectService.createProject(new no.metatrack.server.project.CreateProjectRequest("other", "test", "Test organization", null, null), OWNER.toString());
+        Project root = projectService.createProject(new no.metatrack.server.project.CreateProjectRequest("root", "test", "Test organization", null, null, null), OWNER.toString());
+        Project other = projectService.createProject(new no.metatrack.server.project.CreateProjectRequest("other", "test", "Test organization", null, null, null), OWNER.toString());
         Sample visible = sample(root, "visible");
         Sample hidden = sample(root, "hidden");
         Sample foreign = sample(other, "foreign");

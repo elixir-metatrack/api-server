@@ -21,5 +21,9 @@ public record CreateSubProjectRequest(
         @Schema(description = "Optional sample UUIDs to link from the parent project")
         List<UUID> sampleIds,
         @Size(max = 255) String dataOwningOrganization,
+
+        @Schema(description = "ROR ID that belongs to dataOwningOrganization; when the organization is omitted, the parent's ROR ID is inherited with it")
+        String dataOwningOrganizationRorId,
+
         String detailedDescription,
         String comments) {}

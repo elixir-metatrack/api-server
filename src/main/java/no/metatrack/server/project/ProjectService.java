@@ -13,6 +13,7 @@ import jakarta.ws.rs.core.Response;
 import no.metatrack.server.auth.UserService;
 import no.metatrack.server.auth.keycloak.IdentityLookupService;
 import no.metatrack.server.auth.keycloak.KeycloakIdentityException;
+import no.metatrack.server.organization.RorId;
 import no.metatrack.server.sample.Sample;
 import org.jboss.logging.Logger;
 
@@ -49,6 +50,7 @@ public class ProjectService {
     @Transactional
     public Project createProject(CreateProjectRequest request, String currentUserId) throws WebApplicationException {
         String organization = requireOrganization(request.dataOwningOrganization());
+        String organizationRorId = RorId.normalize(request.dataOwningOrganizationRorId());
         String name = request.name();
 
         if (Project.projectExistsByName(name)) {
@@ -59,6 +61,7 @@ public class ProjectService {
         project.name = name;
         project.description = request.description();
         project.dataOwningOrganization = organization;
+        project.dataOwningOrganizationRorId = organizationRorId;
         project.detailedDescription = request.detailedDescription();
         project.comments = request.comments();
         project.owner = UUID.fromString(currentUserId);
@@ -80,9 +83,18 @@ public class ProjectService {
     public void updateProject(Long projectId, UpdateProjectRequest request) throws NotFoundException {
         Project project = (Project) Project.findByIdOptional(projectId).orElseThrow(NotFoundException::new);
 
+        String organizationRorId = request.dataOwningOrganizationRorId() != null
+                ? RorId.normalize(request.dataOwningOrganizationRorId())
+                : project.dataOwningOrganizationRorId;
         if (request.dataOwningOrganization() != null) {
-            project.dataOwningOrganization = requireOrganization(request.dataOwningOrganization());
+            String organization = requireOrganization(request.dataOwningOrganization());
+            if (request.dataOwningOrganizationRorId() == null && !organization.equals(project.dataOwningOrganization)) {
+                // the stored ROR ID belongs to the old name
+                organizationRorId = null;
+            }
+            project.dataOwningOrganization = organization;
         }
+        project.dataOwningOrganizationRorId = organizationRorId;
         if (request.name() != null) {
             project.name = request.name();
         }
@@ -257,6 +269,7 @@ public class ProjectService {
                 project.modifiedOn,
                 project.parentProject != null ? project.parentProject.id : null,
                 project.dataOwningOrganization,
+                project.dataOwningOrganizationRorId,
                 project.detailedDescription,
                 visibleComments(project),
                 role
@@ -267,7 +280,7 @@ public class ProjectService {
     public Project createSubProject(
             Long parentProjectId, String name, String description, List<UUID> sampleIds, String currentUserId) {
         return createSubProject(parentProjectId,
-                new CreateSubProjectRequest(name, description, sampleIds, null, null, null), currentUserId);
+                new CreateSubProjectRequest(name, description, sampleIds, null, null, null, null), currentUserId);
     }
 
     @Transactional
@@ -275,8 +288,12 @@ public class ProjectService {
         Project parent = (Project) Project.findByIdOptional(parentProjectId).orElseThrow(NotFoundException::new);
         String name = request.name();
         List<UUID> sampleIds = request.sampleIds();
-        String organization = requireOrganization(request.dataOwningOrganization() != null
-                ? request.dataOwningOrganization() : parent.dataOwningOrganization);
+        boolean inheritsOrganization = request.dataOwningOrganization() == null;
+        String organization = requireOrganization(
+                inheritsOrganization ? parent.dataOwningOrganization : request.dataOwningOrganization());
+        String organizationRorId = inheritsOrganization
+                ? parent.dataOwningOrganizationRorId
+                : RorId.normalize(request.dataOwningOrganizationRorId());
         if (parent.isSubProject()) {
             throw new WebApplicationException(
                     "Cannot create a sub-project of a sub-project", Response.Status.BAD_REQUEST);
@@ -289,6 +306,7 @@ public class ProjectService {
         subProject.name = name;
         subProject.description = request.description();
         subProject.dataOwningOrganization = organization;
+        subProject.dataOwningOrganizationRorId = organizationRorId;
         subProject.detailedDescription = request.detailedDescription();
         subProject.comments = request.comments();
         subProject.owner = UUID.fromString(currentUserId);

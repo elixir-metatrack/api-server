@@ -48,6 +48,7 @@ the corresponding values explicitly (the remote-development workflow is document
 | `UPLOAD_BATCH_STAGING_BUDGET_BYTES` | Required global staging reservation budget; local example is 1 TiB |
 | `UPLOAD_BATCH_UPLOAD_WINDOW`, `UPLOAD_BATCH_FAILED_STAGING_RETENTION`, `UPLOAD_BATCH_MULTIPART_COPY_PART_SIZE_BYTES` | Upload expiry, unsuccessful-data retention, and S3 multipart-copy part size |
 | `TAXON_API_URL` | External taxonomy API base URL; defaults to `http://localhost:8080` |
+| `ROR_API_URL` | Research Organization Registry API base URL; defaults to `https://api.ror.org` |
 
 ## Setup and Running
 
@@ -162,6 +163,18 @@ without omitting the sample. Samples are ordered by UUID, and subproject visibil
 `GET /api/public/samples/organizations` returns a sorted array of unique non-blank data-owning organization values
 from projects with samples. Both endpoints are available without authentication and return empty arrays when no
 matching values exist.
+
+### Organization Search (ROR)
+
+`GET /api/organizations/search?q=<text>` requires authentication and returns up to 20 active organizations from the
+[Research Organization Registry](https://ror.org) as `rorId`, `name`, `acronyms`, `city`, and `country`. Every word of
+the query is matched as a prefix of an organization name, alias, or acronym. Results are cached for one hour; the
+endpoint returns `502` when ROR cannot be reached.
+
+Projects keep `dataOwningOrganization` as free text and store the optional `dataOwningOrganizationRorId`
+(`https://ror.org/...`) next to it. The ROR ID is only checked for its format. On update, an empty string removes it,
+and changing the organization name without sending a ROR ID removes it as well. A sub-project created without an
+organization inherits both values from its parent.
 
 ## Email Invitations and Notifications
 

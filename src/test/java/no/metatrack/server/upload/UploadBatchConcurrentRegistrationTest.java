@@ -89,7 +89,7 @@ class UploadBatchConcurrentRegistrationTest {
         UUID uploaderId = UUID.randomUUID();
         userTransaction.begin();
         Project project = projectService.createProject(new CreateProjectRequest(
-                "concurrent-batch-" + UUID.randomUUID(), "test", "Test organization", null, null), uploaderId.toString());
+                "concurrent-batch-" + UUID.randomUUID(), "test", "Test organization", null, null, null), uploaderId.toString());
         Sample sample = new Sample();
         sample.project = project;
         sample.name = "sample-a";
@@ -134,7 +134,7 @@ class UploadBatchConcurrentRegistrationTest {
         UUID uploaderId = UUID.randomUUID();
         userTransaction.begin();
         Project project = projectService.createProject(new CreateProjectRequest(
-                "finalize-race-" + UUID.randomUUID(), "test", "Test organization", null, null), uploaderId.toString());
+                "finalize-race-" + UUID.randomUUID(), "test", "Test organization", null, null, null), uploaderId.toString());
         Sample sample = new Sample();
         sample.project = project;
         sample.name = "sample-a";
@@ -175,7 +175,7 @@ class UploadBatchConcurrentRegistrationTest {
         UUID uploaderId = UUID.randomUUID();
         userTransaction.begin();
         Project project = projectService.createProject(new CreateProjectRequest(
-                "cancel-race-" + UUID.randomUUID(), "test", "Test organization", null, null), uploaderId.toString());
+                "cancel-race-" + UUID.randomUUID(), "test", "Test organization", null, null, null), uploaderId.toString());
         Sample sample = new Sample();
         sample.project = project;
         sample.name = "sample-a";

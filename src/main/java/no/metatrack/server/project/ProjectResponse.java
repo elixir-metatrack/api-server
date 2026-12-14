@@ -18,6 +18,7 @@ public record ProjectResponse(
         Instant modifiedOn,
         Long parentProjectId,
         String dataOwningOrganization,
+        String dataOwningOrganizationRorId,
         String detailedDescription,
         String comments,
         @JsonInclude(JsonInclude.Include.NON_NULL)
