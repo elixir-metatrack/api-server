@@ -48,6 +48,7 @@ the corresponding values explicitly (the remote-development workflow is document
 | `UPLOAD_BATCH_STAGING_BUDGET_BYTES` | Required global staging reservation budget; local example is 1 TiB |
 | `UPLOAD_BATCH_UPLOAD_WINDOW`, `UPLOAD_BATCH_FAILED_STAGING_RETENTION`, `UPLOAD_BATCH_MULTIPART_COPY_PART_SIZE_BYTES` | Upload expiry, unsuccessful-data retention, and S3 multipart-copy part size |
 | `TAXON_API_URL` | External taxonomy API base URL; defaults to `http://localhost:8080` |
+| `EBI_API_URL` | EMBL-EBI base URL for the ENA sample search; defaults to `https://www.ebi.ac.uk` |
 
 ## Setup and Running
 
@@ -162,6 +163,13 @@ without omitting the sample. Samples are ordered by UUID, and subproject visibil
 `GET /api/public/samples/organizations` returns a sorted array of unique non-blank data-owning organization values
 from projects with samples. Both endpoints are available without authentication and return empty arrays when no
 matching values exist.
+
+### ENA Search
+
+`GET /api/ena/samples` searches public ENA samples by `q` (free text or accession), `taxId`, `country`, `fromYear`, and
+`toYear`, in zero-based pages of 25. At least one filter is required and all of them have to match. The search runs on
+EBI Search; `GET /api/ena/samples/{accession}` returns the full BioSamples record. Nothing is stored. Both endpoints
+require authentication and return `502` when EMBL-EBI cannot be reached.
 
 ## Email Invitations and Notifications
 

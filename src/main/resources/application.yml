@@ -40,6 +40,12 @@ quarkus:
         type: client
   cache:
     caffeine:
+      ena-sample-search:
+        expire-after-write: 10M
+        maximum-size: 500
+      ena-sample:
+        expire-after-write: 1H
+        maximum-size: 500
       keycloak-usernames:
         expire-after-write: ${KEYCLOAK_USERNAME_CACHE_TTL:10M}
         maximum-size: ${KEYCLOAK_USERNAME_CACHE_MAX_SIZE:1000}
@@ -98,6 +104,9 @@ metatrack:
   admin:
     stalled-upload-threshold: ${ADMIN_STALLED_UPLOAD_THRESHOLD:PT2H}
 taxon-api/mp-rest/url: ${TAXON_API_URL:http://localhost:8080}
+ebi-api/mp-rest/url: ${EBI_API_URL:https://www.ebi.ac.uk}
+ebi-api/mp-rest/connectTimeout: 3000
+ebi-api/mp-rest/readTimeout: 15000
 sftpgo-api/mp-rest/url: ${SFTPGO_API_URL:http://localhost:18082}
 keycloak-admin-api/mp-rest/url: ${KEYCLOAK_BASE_URL}
 keycloak:
