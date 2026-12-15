@@ -163,6 +163,16 @@ without omitting the sample. Samples are ordered by UUID, and subproject visibil
 from projects with samples. Both endpoints are available without authentication and return empty arrays when no
 matching values exist.
 
+### ENA Readiness
+
+`GET /api/projects/{projectId}/ena-readiness?checklist=ERC000011` checks the project's samples against an ENA sample
+checklist and requires `VIEWER` membership. `GET /api/ena/checklists` lists the supported ones, which are bundled in
+`src/main/resources/ena-checklists`. The check is read-only and covers sample metadata, not experiments, runs, or files.
+
+- A sample is ready when it has a tax ID, every mandatory field has a value, and no value breaks the checklist rules.
+- The score is the weighted completeness from 0 to 100 (mandatory fields 3, recommended 2, optional 1). Placeholders
+  such as `not provided` are accepted but do not count as filled, so a ready sample can still have a low score.
+
 ## Email Invitations and Notifications
 
 Project `ADMIN` and `OWNER` members can invite an email address with `VIEWER`, `EDITOR`, or `ADMIN` access,
